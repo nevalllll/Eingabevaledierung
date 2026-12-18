@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sicherer Datei-Upload</title>
+</head>
+
+<body>
+
+    <h2>Datei hochladen</h2>
+
+    <form id="uploadForm">
+
+        <label>Vorname:</label>
+        <input type="text" id="name" required>
+
+        <br><br>
+
+        <label>Nachname:</label>
+        <input type="text" id="nachname" required>
+
+        <br><br>
+
+        <label>Alter:</label>
+        <input type="number" id="alter" required>
+
+        <br><br>
+
+        <label>Beschreibung:</label>
+        <input type="text" id="beschreibung">
+
+        <br><br>
+
+        <label>Datei (JPG, PNG, PDF):</label>
+        <input
+            type="file"
+            id="file"
+            accept=".jpg,.jpeg,.png,.pdf"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">Hochladen</button>
+
+    </form>
+
+    <pre id="result"></pre>
+
+    <script>
+
+        document.getElementById("uploadForm")
+            .addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const file = document.getElementById("file").files[0];
+
+            if (!file) {
+                alert("Bitte eine Datei auswählen.");
+                return;
+            }
+
+            // JSON-Metadaten erstellen
+
+            const metadata = {
+                name: document.getElementById("name").value,
+                nachname: document.getElementById("nachname").value,
+                alter: Number(document.getElementById("alter").value),
+                beschreibung:
+                    document.getElementById("beschreibung").value
+            };
+
+            // Multipart-Request erstellen
+
+            const formData = new FormData();
+
+            formData.append("metadata", JSON.stringify(metadata));
+
+            formData.append("file", file);
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:3000/upload",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const result = await response.json();
+
+                document.getElementById("result").textContent =
+                    JSON.stringify(result, null, 2);
+
+            } catch (error) {
+
+                document.getElementById("result").textContent =
+                    "Fehler beim Upload: " + error.message;
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

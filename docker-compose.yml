@@ -1,0 +1,35 @@
+services:
+  server:
+    build: ./server
+    container_name: upload-server
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: 3310
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      - clamav
+    restart: unless-stopped
+    networks:
+      - secure-network
+
+  clamav:
+    image: clamav/clamav:stable
+    container_name: clamav-scanner
+    expose:
+      - "3310"
+    volumes:
+      - clamav-data:/var/lib/clamav
+    restart: unless-stopped
+    networks:
+      - secure-network
+
+volumes:
+  clamav-data:
+
+networks:
+  secure-network:
+    driver: bridge
